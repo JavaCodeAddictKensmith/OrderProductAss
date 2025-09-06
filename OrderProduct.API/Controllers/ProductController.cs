@@ -81,8 +81,8 @@ namespace OrderProduct.API.Controllers
             return Ok(_response);
         }
 
-        // ✅ Delete Product - Allowed for Admin & Customer
-        [Authorize(Roles = "Admin,Customer")]
+        // ✅ Delete Product - Allowed for Admin only
+        [Authorize(Roles = "Admin")]
         [HttpDelete("delete/{id:int}")]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {

@@ -10,7 +10,7 @@ namespace OrderProduct.API.Controllers.OrderController
 
         [Route("api/order")]
         [ApiController]
-        [Authorize(Roles = "Customer")]
+        //[Authorize(Roles = "Customer")]
         public class OrderController : ControllerBase
         {
             private readonly IOrderService _orderService;
@@ -20,10 +20,13 @@ namespace OrderProduct.API.Controllers.OrderController
                 _orderService = orderService;
             }
 
+
             private string GetUserId() =>
                 User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? throw new UnauthorizedAccessException();
 
-            [HttpPost]
+        [Authorize(Roles = "Customer")]
+
+        [HttpPost]
             public async Task<IActionResult> Create([FromBody] CreateOrderDto dto, CancellationToken cancellationToken)
             {
                 if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -38,22 +41,27 @@ namespace OrderProduct.API.Controllers.OrderController
                     return BadRequest(new { message = ex.Message });
                 }
             }
+        
+        [Authorize(Roles = "Admin,Customer")]
 
-            [HttpGet("{id}")]
+        [HttpGet("{id}")]
             public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
             {
                 var order = await _orderService.GetOrderByIdAsync(id, GetUserId(), cancellationToken);
                 return order == null ? NotFound() : Ok(order);
             }
+        [Authorize(Roles = "Admin,Customer")]
 
-            [HttpGet]
+        [HttpGet]
             public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
             {
                 var orders = await _orderService.GetAllOrdersAsync(GetUserId(), cancellationToken);
                 return Ok(orders);
             }
 
-            [HttpPut("{id}/status")]
+        [Authorize(Roles = "Admin")]
+
+        [HttpPut("{id}/status")]
             public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateOrderStatusDto dto, CancellationToken cancellationToken)
             {
                 var updated = await _orderService.UpdateOrderStatusAsync(id, dto, cancellationToken);
